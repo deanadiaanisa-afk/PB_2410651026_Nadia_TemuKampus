@@ -1,15 +1,21 @@
 class Laporan {
-  final String nama;
-  final String lokasi;
-  final String tanggal;
-  final String status; // 'Hilang' atau 'Ditemukan'
-  final String? imagePath; // Path foto barang dari kamera
+  final int id;
+  final String jenis; // 'Hilang' atau 'Ditemukan'
+  String namaBarang;
+  String lokasi;
+  String deskripsi;
+  String imagePath;
+  String status; // 'Belum Ditemukan', 'Proses Klaim', 'Selesai'
+  int? referensiBarangHilangId; // Terhubung ke ID Laporan Barang Hilang
 
-  const Laporan({
-    required this.nama,
+  Laporan({
+    required this.id,
+    required this.jenis,
+    required this.namaBarang,
     required this.lokasi,
-    required this.tanggal,
-    required this.status,
-    this.imagePath,
+    required this.deskripsi,
+    required this.imagePath,
+    this.status = 'Belum Ditemukan',
+    this.referensiBarangHilangId,
   });
 }

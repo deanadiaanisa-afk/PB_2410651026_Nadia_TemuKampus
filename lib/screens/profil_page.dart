@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../warna.dart';
 
 class ProfilPage extends StatelessWidget {
@@ -10,69 +9,77 @@ class ProfilPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profil Pengembang'),
+        backgroundColor: Warna.biruUtama,
+        foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Center(
-                child: CircleAvatar(
-                  radius: 44,
-                  child: Text(
-                    'NA',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-                  ),
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Center(
+              child: CircleAvatar(
+                radius: 44,
+                backgroundColor: Colors.blue,
+                child: Text(
+                  'NA',
+                  style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
+            ),
+            const SizedBox(height: 16),
+            const Center(
+              child: Text(
                 'Nadianur Anisa',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'NIM 2410651026  |  Kelas B',
-                textAlign: TextAlign.center,
+            ),
+            const Center(
+              child: Text(
+                'NIM: 2410651026 | Kelas B',
+                style: TextStyle(color: Colors.grey),
               ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: warnaKartuInfo,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Column(
+            ),
+            const SizedBox(height: 24),
+            
+            // Kartu Informasi Akun
+            Card(
+              color: Colors.blue.shade50,
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Aplikasi: TemuKampus'),
-                    Text('Versi: Form & Validation v0.2'),
-                    Text('Target Pengguna: Mahasiswa dan warga kampus'),
+                    Text('Informasi Akademik', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    SizedBox(height: 8),
+                    Text('Program Studi: Informatika Engineering'),
+                    Text('Universitas: Universitas Jember'),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: warnaKartuPrivasi,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Text(
-                  'Data lokasi dan informasi laporan dijaga agar tidak disalahgunakan.',
+            ),
+            const SizedBox(height: 16),
+
+            // Kartu Privasi / Keamanan Data
+            Card(
+              color: Colors.green.shade50,
+              elevation: 2,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: const Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Keamanan & Privasi', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    SizedBox(height: 8),
+                    Text('Aplikasi ini menggunakan mock data lokal yang aman dan tidak menyimpan data sensitif pribadi secara eksternal.'),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Kembali ke Beranda'),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
