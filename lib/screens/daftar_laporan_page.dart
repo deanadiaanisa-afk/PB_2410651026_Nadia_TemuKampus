@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
+
+import '../data/laporan_repository.dart';
 import '../models/laporan.dart';
 import '../warna.dart';
-import 'detail_barang_page.dart'; // Import halaman detail yang baru dibuat
+import '../widgets/empty_state.dart';
+import '../widgets/foto_barang.dart';
+import '../widgets/status_chip.dart';
+import 'detail_barang_page.dart';
+import 'lapor_barang_page.dart';
 
 class DaftarLaporanPage extends StatefulWidget {
-  final List<Laporan> listLaporan;
-  final Function(int) onDelete;
-  final Function(int, String) onUpdateStatus;
-
-  const DaftarLaporanPage({
-    super.key,
-    required this.listLaporan,
-    required this.onDelete,
-    required this.onUpdateStatus,
-  });
+  const DaftarLaporanPage({super.key});
 
   @override
   State<DaftarLaporanPage> createState() => _DaftarLaporanPageState();
@@ -22,21 +19,88 @@ class DaftarLaporanPage extends StatefulWidget {
 class _DaftarLaporanPageState extends State<DaftarLaporanPage> {
   String _filterJenis = 'Ditemukan';
 
+  // Membuka screen lain, lalu menyegarkan daftar setelah kembali
+  Future<void> _buka(Widget halaman) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => halaman),
+    );
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _tampilkanPesan(String pesan) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(pesan)),
+    );
+  }
+
+  // UPDATE: menandai laporan selesai
+  void _tandaiSelesai(Laporan laporan) {
+    LaporanRepository.ubahStatus(laporan.id, 'Selesai');
+    setState(() {});
+    _tampilkanPesan('Status laporan diperbarui menjadi Selesai');
+  }
+
+  // DELETE: dialog konfirmasi sebelum menghapus
+  void _konfirmasiHapus(Laporan laporan) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Konfirmasi Hapus'),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus laporan "${laporan.namaBarang}"?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _hapus(laporan);
+              },
+              child: const Text('Hapus'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _hapus(Laporan laporan) {
+    LaporanRepository.hapus(laporan.id);
+    setState(() {});
+    _tampilkanPesan('Laporan berhasil dihapus');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final filteredList = widget.listLaporan.where((item) => item.jenis == _filterJenis).toList();
+    // READ: ambil data sesuai filter
+    final daftar = LaporanRepository.berdasarkanJenis(_filterJenis);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Daftar Laporan TemuKampus'),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _buka(LaporBarangPage(jenisAwal: _filterJenis)),
         backgroundColor: Warna.biruUtama,
         foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text('Tambah Laporan'),
       ),
       body: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            color: Colors.grey.shade200,
+            color: Warna.abuBackground,
             child: Row(
               children: [
                 Expanded(
@@ -62,63 +126,76 @@ class _DaftarLaporanPageState extends State<DaftarLaporanPage> {
             ),
           ),
           Expanded(
-            child: filteredList.isEmpty
-                ? Center(
-                    child: Text('Belum ada laporan barang $_filterJenis.'),
+            child: daftar.isEmpty
+                ? EmptyState(
+                    pesan: 'Belum ada laporan barang $_filterJenis.',
+                    ikon: Icons.inbox_outlined,
                   )
                 : ListView.builder(
-                    itemCount: filteredList.length,
+                    padding: const EdgeInsets.only(bottom: 88),
+                    itemCount: daftar.length,
                     itemBuilder: (context, index) {
-                      final item = filteredList[index];
+                      final item = daftar[index];
                       return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        child: ListTile(
-                          // Bagian inilah yang dimaksud: Ketika item diklik, buka halaman DetailBarangPage
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => DetailBarangPage(laporan: item),
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        child: Column(
+                          children: [
+                            ListTile(
+                              onTap: () => _buka(DetailBarangPage(laporan: item)),
+                              leading: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: FotoBarang(
+                                  path: item.imagePath,
+                                  width: 56,
+                                  height: 56,
+                                ),
                               ),
-                            );
-                          },
-                          leading: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              item.imagePath,
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(Icons.inventory_2, size: 40),
+                              title: Text(
+                                item.namaBarang,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Lokasi: ${item.lokasi}'),
+                                  const SizedBox(height: 4),
+                                  StatusChip(status: item.status),
+                                ],
+                              ),
+                              isThreeLine: true,
                             ),
-                          ),
-                          title: Text(item.namaBarang, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Text('Lokasi: ${item.lokasi}\nStatus: ${item.status}'),
-                          isThreeLine: true,
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.check_circle_outline, color: Colors.green),
-                                tooltip: 'Tandai Selesai/Cocok',
-                                onPressed: () {
-                                  widget.onUpdateStatus(item.id, 'Selesai');
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Status laporan diperbarui jadi Selesai!')),
-                                  );
-                                },
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8, bottom: 4),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit_outlined),
+                                    color: Warna.biruUtama,
+                                    tooltip: 'Ubah laporan',
+                                    onPressed: () =>
+                                        _buka(LaporBarangPage(laporanDiubah: item)),
+                                  ),
+                                  if (item.status != 'Selesai')
+                                    IconButton(
+                                      icon: const Icon(Icons.check_circle_outline),
+                                      color: Warna.ditemukan,
+                                      tooltip: 'Tandai selesai',
+                                      onPressed: () => _tandaiSelesai(item),
+                                    ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    color: Warna.hilang,
+                                    tooltip: 'Hapus laporan',
+                                    onPressed: () => _konfirmasiHapus(item),
+                                  ),
+                                ],
                               ),
-                              IconButton(
-                                icon: const Icon(Icons.delete, color: Colors.red),
-                                onPressed: () {
-                                  widget.onDelete(item.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Laporan berhasil dihapus.')),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     },

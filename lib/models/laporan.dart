@@ -1,12 +1,13 @@
+// Model data satu laporan barang hilang atau ditemukan
 class Laporan {
   final int id;
   final String jenis; // 'Hilang' atau 'Ditemukan'
   String namaBarang;
   String lokasi;
   String deskripsi;
-  String imagePath;
-  String status; // 'Belum Ditemukan', 'Proses Klaim', 'Selesai'
-  int? referensiBarangHilangId; // Terhubung ke ID Laporan Barang Hilang
+  String imagePath; // kosong berarti belum ada foto
+  String status; // 'Belum Ditemukan', 'Proses Klaim', atau 'Selesai'
+  int? referensiBarangHilangId; // terhubung ke id laporan barang hilang
 
   Laporan({
     required this.id,
@@ -14,7 +15,7 @@ class Laporan {
     required this.namaBarang,
     required this.lokasi,
     required this.deskripsi,
-    required this.imagePath,
+    this.imagePath = '',
     this.status = 'Belum Ditemukan',
     this.referensiBarangHilangId,
   });

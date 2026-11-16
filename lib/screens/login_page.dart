@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../warna.dart';
 import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -20,6 +22,28 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  String? _validasiEmail(String? value) {
+    final teks = value?.trim() ?? '';
+    if (teks.isEmpty) {
+      return 'Email tidak boleh kosong';
+    }
+    if (!teks.contains('@')) {
+      return 'Format email harus menggunakan tanda @';
+    }
+    return null;
+  }
+
+  String? _validasiPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Password tidak boleh kosong';
+    }
+    if (value.length < 6) {
+      return 'Password minimal 6 karakter';
+    }
+    return null;
+  }
+
+  // Login masih simulasi: hanya memeriksa bentuk input, tidak ada autentikasi
   void _login() {
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
@@ -44,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
         title: const Text('Login TemuKampus'),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: ListView(
@@ -56,31 +80,20 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 8),
               const Text(
                 'Silakan login untuk melanjutkan ke aplikasi.',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: Warna.teksSekunder),
               ),
               const SizedBox(height: 24),
-              
-              // Input Email dengan Validasi Wajib Mengandung @
               TextFormField(
                 controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
                   labelText: 'Email',
                   hintText: 'nama@email.com',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Email tidak boleh kosong';
-                  }
-                  if (!value.contains('@')) {
-                    return 'Format email harus menggunakan tanda @';
-                  }
-                  return null;
-                },
+                validator: _validasiEmail,
               ),
               const SizedBox(height: 16),
-
-              // Input Password
               TextFormField(
                 controller: _passwordController,
                 obscureText: true,
@@ -88,26 +101,14 @@ class _LoginPageState extends State<LoginPage> {
                   labelText: 'Password',
                   border: OutlineInputBorder(),
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Password tidak boleh kosong';
-                  }
-                  if (value.length < 6) {
-                    return 'Password minimal 6 karakter';
-                  }
-                  return null;
-                },
+                validator: _validasiPassword,
               ),
               const SizedBox(height: 24),
-
-              // Tombol Login
               ElevatedButton(
                 onPressed: _login,
                 child: const Text('Login'),
               ),
               const SizedBox(height: 16),
-
-              // Teks Tidak Punya Akun
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -115,7 +116,9 @@ class _LoginPageState extends State<LoginPage> {
                   TextButton(
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Fitur pendaftaran belum tersedia')),
+                        const SnackBar(
+                          content: Text('Fitur pendaftaran belum tersedia'),
+                        ),
                       );
                     },
                     child: const Text(
