@@ -8,6 +8,7 @@ import 'daftar_laporan_page.dart';
 import 'detail_barang_page.dart';
 import 'lapor_barang_page.dart';
 import 'login_page.dart';
+import 'pencocokan_page.dart'; // <-- Import halaman pencocokan
 import 'profil_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -41,6 +42,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final barangDitemukan = LaporanRepository.berdasarkanJenis('Ditemukan');
+    final semuaLaporan = LaporanRepository.semua;
 
     return Scaffold(
       appBar: AppBar(
@@ -94,25 +96,37 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 20),
+            
+            // Tombol Navigasi Menu Utama (Termasuk Tombol Pencocokan)
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
                     icon: const Icon(Icons.add_a_photo),
-                    label: const Text('Lapor Barang'),
+                    label: const Text('Lapor'),
                     onPressed: () => _buka(const LaporBarangPage()),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.list_alt),
-                    label: const Text('Semua Daftar'),
+                    label: const Text('Semua'),
                     onPressed: () => _buka(const DaftarLaporanPage()),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: Colors.green),
+                    icon: const Icon(Icons.rule_folder),
+                    label: const Text('Cek Cocok'),
+                    onPressed: () => _buka(PencocokanPage(laporanList: semuaLaporan)),
                   ),
                 ),
               ],
             ),
+            
             const SizedBox(height: 24),
             const Text(
               'Barang Ditemukan Disekitar Kampus',

@@ -125,6 +125,8 @@ class _DaftarLaporanPageState extends State<DaftarLaporanPage> {
               ],
             ),
           ),
+          
+
           Expanded(
             child: daftar.isEmpty
                 ? EmptyState(
