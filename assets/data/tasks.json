@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "title": "Membaca Dokumentasi REST API",
+    "description": "Mempelajari HTTP GET dan parsing JSON di Flutter"
+  },
+  {
+    "id": 2,
+    "title": "Implementasi State Handling",
+    "description": "Menampilkan loading, error, dan empty state dengan FutureBuilder"
+  }
+]

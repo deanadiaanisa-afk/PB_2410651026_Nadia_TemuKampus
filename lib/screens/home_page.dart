@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/laporan_repository.dart';
+import '../pages/api_task_page.dart';
 import '../warna.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/foto_barang.dart';
@@ -96,7 +97,7 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
             const SizedBox(height: 20),
-            
+
             // Tombol Navigasi Menu Utama (Termasuk Tombol Pencocokan)
             Row(
               children: [
@@ -126,7 +127,18 @@ class _HomePageState extends State<HomePage> {
                 ),
               ],
             ),
-            
+            const SizedBox(height: 10),
+
+            // Tombol Fitur Baru Milestone v1.1 (REST API / JSON)
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.cloud_download),
+                label: const Text('Data API v1.1'),
+                onPressed: () => _buka(const ApiTaskPage()),
+              ),
+            ),
+
             const SizedBox(height: 24),
             const Text(
               'Barang Ditemukan Disekitar Kampus',
